@@ -3,6 +3,8 @@
 // independent driver implementations and results compared (xmlium's
 // "testing as independent verification" idea, 2016 -> 2026).
 
+import { githubDriver } from './driver-github.mjs';
+
 // ---- Mock driver: fully in-memory, zero dependencies, used by the test
 // suite to prove the interpreter pipeline end-to-end.
 export function mockDriver() {
@@ -106,7 +108,7 @@ export async function playwrightDriver(browserType = 'chromium') {
   };
 }
 
-const REGISTRY = { mock: mockDriver, http: () => httpDriver() };
+const REGISTRY = { mock: mockDriver, http: () => httpDriver(), github: () => githubDriver() };
 
 export async function getDriver(name) {
   if (name === 'playwright') throw new Error('playwright driver requires an explicit browserType; use playwrightDriver()');

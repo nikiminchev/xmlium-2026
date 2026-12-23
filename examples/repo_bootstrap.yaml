@@ -1,0 +1,24 @@
+# Repository automation scenario (github driver).
+# Requires GITHUB_TOKEN with repo scope in the environment.
+# The same steps run offline in the test suite against a fake API.
+name: repo-bootstrap
+description: Creates a repo, pushes a README, opens a tracking issue.
+driver: github
+steps:
+  - step: repo_create
+    name: "my-new-project"
+    private: false
+    description: "Bootstrapped by an xmlium-2026 scenario"
+    as: repo
+  - step: file_put
+    owner: "nikiminchev"
+    repo: "${repo}"
+    branch: "main"
+    path: "README.md"
+    content: "# my-new-project\n\nCreated by an xmlium-2026 scenario.\n"
+    message: "bootstrap: README"
+  - step: issue_create
+    owner: "nikiminchev"
+    repo: "${repo}"
+    title: "Track bootstrap"
+    body: "Repository created and bootstrapped by scenario repo-bootstrap."
