@@ -1,0 +1,20 @@
+# ARM demonstration: the SAME scenario run by two independent mock
+# implementations. The scenario itself is driver-agnostic; `driver:` names
+# the default, the ARM runner overrides it with the competing set.
+name: arm-hello
+description: Runs against both mock implementations; agreement is evidence.
+driver: mock
+steps:
+  - step: open
+    url: "https://example.org"
+    as: page
+  - step: store
+    page: "${page}"
+    key: "k"
+    value: "v1"
+  - step: recall
+    page: "${page}"
+    key: "k"
+    as: "got"
+  - step: echo
+    value: "${got}"

@@ -4,7 +4,9 @@
 import { readFileSync } from 'node:fs';
 import { parseYaml } from './yaml.mjs';
 import { loadScenario, runScenario } from './interpreter.mjs';
-import { getDriver } from './drivers.mjs';
+import { getDriver, mockDriver } from './drivers.mjs';
+import { mockDriver2 } from './drivers2.mjs';
+import { runArm } from './arm.mjs';
 
 function renderMarkdown(sc) {
   const lines = [`# ${sc.name}`, ''];
@@ -16,11 +18,25 @@ function renderMarkdown(sc) {
 
 const [file, ...rest] = process.argv.slice(2);
 if (!file) {
-  console.error('usage: xmlium <scenario.yaml> [--driver mock] [--markdown]');
+  console.error('usage: xmlium <scenario.yaml> [--driver mock] [--arm mock,mock2] [--markdown]');
   process.exit(2);
 }
 const driverName = rest.includes('--driver') ? rest[rest.indexOf('--driver') + 1] : null;
 const doc = parseYaml(readFileSync(file, 'utf8'));
+if (rest.includes('--arm')) {
+  const names = rest[rest.indexOf('--arm') + 1].split(',');
+  const factories = { mock: mockDriver, mock2: mockDriver2 };
+  const chosen = names.map((n) => {
+    const f = factories[n];
+    if (!f) throw new Error(`unknown driver "${n}" (ARM registry: mock, mock2)`);
+    return f;
+  });
+  const report = await runArm(doc, chosen);
+  console.log(`ARM "${report.scenario}" — drivers: ${report.drivers.join(' vs ')}`);
+  report.outcomes.forEach((o, i) => console.log(`  ${report.drivers[i]}: ${o}`));
+  console.log(`  ${report.agree ? '✔' : '✘'} ${report.verdict}`);
+  process.exit(report.agree ? 0 : 1);
+}
 const scenario = loadScenario(doc);
 
 if (rest.includes('--markdown')) {

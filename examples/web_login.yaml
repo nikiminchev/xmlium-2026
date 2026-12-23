@@ -1,0 +1,22 @@
+# Real browser scenario (playwright driver). Requires `npm i playwright`
+# and `npx playwright install chromium`. Target: The Internet, a widely
+# used practice site for test automation.
+name: web-login
+description: Logs into the-internet.herokuapp.com and verifies the secure area.
+driver: playwright
+steps:
+  - step: goto
+    url: "https://the-internet.herokuapp.com/login"
+  - step: fill
+    selector: "#username"
+    value: "tomsmith"
+  - step: fill
+    selector: "#password"
+    value: "SuperSecretPassword!"
+  - step: click
+    selector: "button[type=submit]"
+  - step: expect_text
+    selector: ".example h2"
+    expect: "Secure Area"
+  - step: screenshot
+    path: "results/web_login_secure_area.png"
