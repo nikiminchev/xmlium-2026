@@ -45,9 +45,26 @@ if (rest.includes('--markdown')) {
 }
 
 const driver = await getDriver(driverName ?? scenario.driver);
+
+// HUMAN GATE handler: pausess the scenario and asks the human at the
+// terminal. The AI/automation hands control over; the human hands it back.
+const gateHandler = async (args) => {
+  if (args.mode === 'input') {
+    process.stdout.write(`⏸ GATE [${args.name ?? scenario.name}]: ${args.message ?? 'input'}\n> `);
+    const chunks = [];
+    for await (const chunk of process.stdin) { chunks.push(chunk); break; }
+    return Buffer.concat(chunks).toString('utf8').trim();
+  }
+  process.stdout.write(`⏸ GATE [${args.name ?? scenario.name}]: ${args.message ?? 'continue?'} [y/N] `);
+  const chunks = [];
+  for await (const chunk of process.stdin) { chunks.push(chunk); break; }
+  const answer = Buffer.concat(chunks).toString('utf8').trim().toLowerCase();
+  return answer === 'y' || answer === 'yes';
+};
+
 const t0 = performance.now();
 try {
-  const result = await runScenario(scenario, driver);
+  const result = await runScenario(scenario, driver, undefined, gateHandler);
   const ms = (performance.now() - t0).toFixed(0);
   console.log(`✔ ${scenario.name} — ${result.steps.length} steps in ${ms} ms (driver: ${driver.name})`);
   for (const s of result.steps) console.log(`  ✔ ${s.step}`);

@@ -53,19 +53,8 @@ export async function runArm(scenarioDoc, driverFactories) {
   return report;
 }
 
-// re-runs the scenario with a local variable map (avoids the shared VARIABLES)
+// run the scenario with a local variable map: the ARM runner must not share
+// state between competing runs
 async function runWithVars(scenario, driver, vars) {
-  const { interpolate } = await import('./interpreter.mjs');
-  // clone the runner logic but with local vars — small duplication, on purpose:
-  // the ARM runner must not share state between competing runs.
-  const results = [];
-  for (let i = 0; i < scenario.steps.length; i++) {
-    const { step: name, ...args } = scenario.steps[i];
-    const resolved = {};
-    for (const [k, v] of Object.entries(args)) resolved[k] = interpolate(v, vars);
-    const out = await driver.execute(name, resolved);
-    if (scenario.steps[i].as) vars.set(scenario.steps[i].as, out);
-    results.push({ step: name, ok: true });
-  }
-  return { steps: results };
+  return runScenario(scenario, driver, vars);
 }

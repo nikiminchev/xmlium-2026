@@ -36,7 +36,7 @@ export function interpolate(text, vars) {
   });
 }
 
-export async function runScenario(scenario, driver, vars = VARIABLES) {
+export async function runScenario(scenario, driver, vars = VARIABLES, gateHandler) {
   const results = [];
   for (let i = 0; i < scenario.steps.length; i++) {
     const step = scenario.steps[i];
@@ -44,7 +44,17 @@ export async function runScenario(scenario, driver, vars = VARIABLES) {
     try {
       const resolved = {};
       for (const [k, v] of Object.entries(args)) resolved[k] = interpolate(v, vars);
-      const out = await driver.execute(name, resolved);
+      let out;
+      if (name === 'gate') {
+        // HUMAN GATE: the scenario pauses and waits for a human decision.
+        // mode: "confirm" — yes/no gate; "input" — free-text answer (stored via `as`).
+        if (!gateHandler) throw new Error('gate step requires a gate handler (human-in-the-loop is unavailable)');
+        out = await gateHandler(resolved);
+        if (resolved.mode === 'confirm' && !out) throw new Error('gate rejected by human');
+        if (resolved.mode === 'input' && out == null) throw new Error('gate: no input provided');
+      } else {
+        out = await driver.execute(name, resolved);
+      }
       if (step.as) vars.set(step.as, out);
       results.push({ step: name, ok: true, ...(step.as ? { [step.as]: out } : {}) });
     } catch (cause) {
