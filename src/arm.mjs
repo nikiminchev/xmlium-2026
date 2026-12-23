@@ -29,13 +29,17 @@ export async function runArm(scenarioDoc, driverFactories) {
   // compare: all passed the same number of steps?
   const outcomes = runs.map((r) => (r.ok ? `pass(${r.result.steps.length})` : 'fail'));
   const agree = outcomes.every((o) => o === outcomes[0]);
+  const ok = agree && runs.every((r) => r.ok); // AGREE on failure is still a failure for CI
   const report = {
     scenario: scenario.name,
     drivers: runs.map((r) => r.driver),
     outcomes,
     agree,
+    ok,
     verdict: agree
-      ? 'AGREE — independent implementations produced the same outcome'
+      ? (ok
+        ? 'AGREE — independent implementations produced the same successful outcome'
+        : 'AGREE — implementations agree the scenario FAILS (a finding, not a crash)')
       : 'DIVERGE — implementations disagree; investigate before trusting either',
   };
   if (!agree) {

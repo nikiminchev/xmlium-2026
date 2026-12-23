@@ -1,6 +1,6 @@
 {
   "name": "xmlium-2026",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Declarative functional tests in YAML, runnable by competing independent driver implementations (ARM).",
   "scripts": { "test": "node --test" },

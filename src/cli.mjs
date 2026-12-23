@@ -35,7 +35,7 @@ if (rest.includes('--arm')) {
   console.log(`ARM "${report.scenario}" — drivers: ${report.drivers.join(' vs ')}`);
   report.outcomes.forEach((o, i) => console.log(`  ${report.drivers[i]}: ${o}`));
   console.log(`  ${report.agree ? '✔' : '✘'} ${report.verdict}`);
-  process.exit(report.agree ? 0 : 1);
+  process.exit(report.ok ? 0 : 1);
 }
 const scenario = loadScenario(doc);
 
