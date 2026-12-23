@@ -1,0 +1,8 @@
+# API test scenario (http driver). Requires network access.
+name: api-health
+description: Checks that a public API answers with the expected status.
+driver: http
+steps:
+  - step: http_get
+    url: "https://example.org/api/health"
+    expect_status: 200

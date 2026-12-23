@@ -1,0 +1,9 @@
+{
+  "name": "xmlium-2026",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Declarative functional tests in YAML, runnable by competing independent driver implementations (ARM).",
+  "scripts": { "test": "node --test" },
+  "license": "MPL-2.0",
+  "engines": { "node": ">=18" }
+}

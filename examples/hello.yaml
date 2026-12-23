@@ -1,0 +1,24 @@
+# Minimal smoke scenario: proves the interpreter pipeline end to end.
+name: hello
+description: Opens a page, checks the title, stores and recalls a value.
+driver: mock
+steps:
+  - step: open
+    url: "https://example.org"
+    as: page
+  - step: set_title
+    page: "${page}"
+    title: "Example"
+  - step: check_title
+    page: "${page}"
+    expect: "Example"
+  - step: store
+    page: "${page}"
+    key: "greeting"
+    value: "hello world"
+  - step: recall
+    page: "${page}"
+    key: "greeting"
+    as: reply
+  - step: echo
+    value: "${reply} confirmed"
