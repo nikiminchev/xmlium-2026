@@ -124,3 +124,5 @@ MPL-2.0 (код). Виж LICENSE-NOTE.md.
 ## Why (EN)
 
 Successor to xmlium (2016): declarative functional tests in YAML, runnable by competing independent driver implementations (ARM principle) — the test as an independent, human-auditable verifier of a system. Zero-dependency core; mock and HTTP drivers work now, Playwright driver declared. Prototype, 7/7 tests green; no novelty claims.
+
+**If not me, who? If not today, when?**
